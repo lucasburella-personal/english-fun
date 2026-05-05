@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Fun!</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Nunito', sans-serif; background: #FFF9F0; min-height: 100vh; user-select: none; }
+.screen { display: none; }
+.screen.active { display: flex; flex-direction: column; min-height: 100vh; }
+#home { background: linear-gradient(160deg,#FFF0FB 0%,#F0F4FF 50%,#F0FFF8 100%); align-items:center; justify-content:center; padding:20px; gap:0; }
+.home-title { font-size:48px; font-weight:900; color:#764ba2; text-align:center; line-height:1; margin-bottom:4px; text-shadow:3px 3px 0 rgba(155,89,182,.15); }
+.home-subtitle { font-size:18px; color:#9B8EA8; text-align:center; margin-bottom:32px; }
+.category-grid { display:flex; flex-direction:column; gap:14px; width:100%; max-width:320px; }
+#mode-select { padding:24px 20px; align-items:center; gap:20px; }
+.mode-title { font-size:32px; font-weight:900; color:#764ba2; text-align:center; }
+.mode-subtitle { font-size:15px; color:#9B8EA8; text-align:center; }
+.mode-grid { display:flex; flex-direction:column; gap:14px; width:100%; max-width:320px; }
+#game { padding:16px; align-items:center; gap:12px; }
+.game-header { display:flex; justify-content:space-between; align-items:center; width:100%; }
+.progress-bar-wrap { flex:1; margin:0 10px; height:10px; background:#E8E0FF; border-radius:99px; overflow:hidden; }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg,#764ba2,#FF6B9D); border-radius:99px; transition:width .4s ease; }
+.score-box { background:#ffffff; border-radius:12px; padding:6px 14px; font-weight:900; font-size:16px; color:#764ba2; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.question-card { background:#ffffff; border-radius:24px; width:100%; max-width:340px; padding:28px 20px 24px; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.1); min-height:200px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+.question-emoji { font-size:80px; line-height:1; }
+.question-hint { font-size:14px; color:#AAA; }
+.question-color-swatch { width:100px; height:100px; border-radius:50%; margin:0 auto; box-shadow:inset 0 0 0 3px rgba(0,0,0,.1); }
+.answer-area { width:100%; max-width:340px; display:flex; flex-direction:column; gap:10px; align-items:center; }
+.answer-input { width:100%; padding:16px 20px; border-radius:16px; border:3px solid #E0D6FF; font-family:'Nunito',sans-serif; font-size:24px; font-weight:700; text-align:center; color:#333333; outline:none; transition:border-color .2s; background:#ffffff; -webkit-appearance:none; appearance:none; }
+.answer-input:focus { border-color:#764ba2; }
+.answer-input.correct { border-color:#1e8449; background:#F0FFF6; color:#1e8449; }
+.answer-input.wrong { border-color:#c0392b; background:#FFF0F0; color:#c0392b; }
+.feedback-msg { font-size:20px; font-weight:900; text-align:center; min-height:28px; }
+.feedback-msg.correct { color:#1e8449; }
+.feedback-msg.wrong { color:#c0392b; }
+#results { align-items:center; justify-content:center; gap:16px; padding:32px 20px; background:linear-gradient(160deg,#FFF0FB 0%,#F0F4FF 100%); }
+.stars-row { font-size:48px; text-align:center; }
+.result-title { font-size:32px; font-weight:900; color:#764ba2; text-align:center; }
+.result-score { background:#ffffff; border-radius:20px; padding:20px 40px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,.08); }
+.result-score .big { font-size:56px; font-weight:900; color:#764ba2; }
+.result-score .sub { font-size:16px; color:#AAA; font-weight:700; }
+.result-actions { display:flex; flex-direction:column; gap:10px; width:100%; max-width:280px; }
+@keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="home-title">🌟 English<br>Fun!</div>
+  <div class="home-subtitle">Elegí un tema y jugá</div>
+  <div class="category-grid">
+    <button onclick="selectCategory('numbers')" style="display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;color:#ffffff;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.18);background:linear-gradient(135deg,#667eea,#764ba2);width:100%;-webkit-appearance:none;appearance:none;">
+      <span style="font-size:36px;">🔢</span> Numbers
+    </button>
+    <button onclick="selectCategory('colors')" style="display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;color:#ffffff;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.18);background:linear-gradient(135deg,#f093fb,#f5576c);width:100%;-webkit-appearance:none;appearance:none;">
+      <span style="font-size:36px;">🎨</span> Colors
+    </button>
+    <button onclick="selectCategory('animals')" style="display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:20px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:900;font-size:22px;color:#003d5c;text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.18);background:linear-gradient(135deg,#4facfe,#00c9ff);width:100%;-webkit-appearance:none;appearance:none;">
+      <span style="font-size:36px;">🦁</span> Animals
+    </button>
+  </div>
+</div>
+
+<!-- MODE SELECT -->
+<div id="mode-select" class="screen">
+  <button onclick="showScreen('home')" style="align-self:flex-start;background:#ffffff;border:2px solid #E0D6FF;border-radius:12px;padding:8px 16px;font-family:'Nunito',sans-serif;font-weight:700;font-size:16px;cursor:pointer;color:#764ba2;-webkit-appearance:none;appearance:none;">
+    ← Volver
+  </button>
+  <div>
+    <div class="mode-title"><span id="mode-cat-emoji"></span><br><span id="mode-cat-name"></span></div>
+    <div class="mode-subtitle">¿Cómo querés practicar?</div>
+  </div>
+  <div class="mode-grid">
+    <button onclick="startGame('see')" style="padding:20px;border-radius:18px;border:3px solid #764ba2;background:#ffffff;cursor:pointer;font-family:'Nunito',sans-serif;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,.08);width:100%;-webkit-appearance:none;appearance:none;">
+      <div style="font-size:32px;margin-bottom:6px;">👁️</div>
+      <div style="font-size:19px;font-weight:900;color:#333333;">Ver y escribir</div>
+      <div style="font-size:13px;color:#888888;margin-top:2px;">Mirás la imagen o el color y escribís la palabra en inglés</div>
+    </button>
+    <button onclick="startGame('listen')" style="padding:20px;border-radius:18px;border:3px solid #FF6B9D;background:#ffffff;cursor:pointer;font-family:'Nunito',sans-serif;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,.08);width:100%;-webkit-appearance:none;appearance:none;">
+      <div style="font-size:32px;margin-bottom:6px;">🔊</div>
+      <div style="font-size:19px;font-weight:900;color:#333333;">Escuchar y escribir</div>
+      <div style="font-size:13px;color:#888888;margin-top:2px;">Escuchás la palabra y la escribís en inglés</div>
+    </button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="game-header">
+    <button onclick="showScreen('home')" style="background:#ffffff;border:2px solid #E0D6FF;border-radius:12px;padding:5px 12px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;color:#764ba2;-webkit-appearance:none;appearance:none;">✕</button>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="score-box">⭐ <span id="score-display">0</span></div>
+  </div>
+  <div class="question-card" id="question-card">
+    <div id="q-emoji" class="question-emoji" style="display:none"></div>
+    <div id="q-color" class="question-color-swatch" style="display:none"></div>
+    <div id="q-number" style="font-size:88px;font-weight:900;color:#764ba2;display:none"></div>
+    <div id="q-hint" class="question-hint"></div>
+    <button id="speak-btn" onclick="speakWord()" style="display:none;background:linear-gradient(135deg,#764ba2,#FF6B9D);color:#ffffff;border:none;border-radius:99px;padding:12px 28px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(155,89,182,.35);-webkit-appearance:none;appearance:none;">
+      🔊 Escuchar
+    </button>
+  </div>
+  <div class="answer-area">
+    <input type="text" id="answer-input" class="answer-input" placeholder="Write in English..."
+      autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <div class="feedback-msg" id="feedback-msg"></div>
+    <button id="check-btn" onclick="checkAnswer()" style="width:100%;padding:16px;border-radius:16px;border:none;background-color:#1e8449;color:#ffffff;font-family:'Nunito',sans-serif;font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #145a32;letter-spacing:.5px;-webkit-appearance:none;appearance:none;">
+      ✓ Check!
+    </button>
+    <button id="next-btn" onclick="nextQuestion()" style="display:none;padding:12px 36px;border-radius:99px;border:none;background-color:#764ba2;color:#ffffff;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #4a2070;-webkit-appearance:none;appearance:none;">
+      Next →
+    </button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="results" class="screen">
+  <div class="stars-row" id="stars-row"></div>
+  <div class="result-title" id="result-title"></div>
+  <div class="result-score">
+    <div class="big" id="result-score-num"></div>
+    <div class="sub" id="result-score-sub"></div>
+  </div>
+  <div class="result-actions">
+    <button onclick="playAgain()" style="padding:16px;border-radius:16px;border:none;background:linear-gradient(135deg,#764ba2,#FF6B9D);color:#ffffff;font-family:'Nunito',sans-serif;font-weight:900;font-size:20px;cursor:pointer;box-shadow:0 5px 0 #4a2070;text-align:center;width:100%;-webkit-appearance:none;appearance:none;">
+      🔄 Jugar de nuevo
+    </button>
+    <button onclick="showScreen('home')" style="padding:14px;border-radius:16px;border:3px solid #764ba2;background:#ffffff;color:#764ba2;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;cursor:pointer;text-align:center;width:100%;-webkit-appearance:none;appearance:none;">
+      🏠 Ir al inicio
+    </button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  numbers:[
+    {en:'one',es:'uno',display:'1',type:'number'},{en:'two',es:'dos',display:'2',type:'number'},
+    {en:'three',es:'tres',display:'3',type:'number'},{en:'four',es:'cuatro',display:'4',type:'number'},
+    {en:'five',es:'cinco',display:'5',type:'number'},{en:'six',es:'seis',display:'6',type:'number'},
+    {en:'seven',es:'siete',display:'7',type:'number'},{en:'eight',es:'ocho',display:'8',type:'number'},
+    {en:'nine',es:'nueve',display:'9',type:'number'},{en:'ten',es:'diez',display:'10',type:'number'},
+    {en:'eleven',es:'once',display:'11',type:'number'},{en:'twelve',es:'doce',display:'12',type:'number'},
+    {en:'thirteen',es:'trece',display:'13',type:'number'},{en:'fourteen',es:'catorce',display:'14',type:'number'},
+    {en:'fifteen',es:'quince',display:'15',type:'number'},{en:'sixteen',es:'dieciséis',display:'16',type:'number'},
+    {en:'seventeen',es:'diecisiete',display:'17',type:'number'},{en:'eighteen',es:'dieciocho',display:'18',type:'number'},
+    {en:'nineteen',es:'diecinueve',display:'19',type:'number'},{en:'twenty',es:'veinte',display:'20',type:'number'},
+  ],
+  colors:[
+    {en:'red',es:'rojo',color:'#E74C3C',type:'color'},{en:'blue',es:'azul',color:'#3498DB',type:'color'},
+    {en:'green',es:'verde',color:'#27AE60',type:'color'},{en:'yellow',es:'amarillo',color:'#F1C40F',type:'color'},
+    {en:'orange',es:'naranja',color:'#E67E22',type:'color'},{en:'purple',es:'violeta',color:'#9B59B6',type:'color'},
+    {en:'pink',es:'rosa',color:'#FF6B9D',type:'color'},{en:'white',es:'blanco',color:'#F0F0F0',type:'color'},
+    {en:'black',es:'negro',color:'#2C3E50',type:'color'},{en:'brown',es:'marrón',color:'#795548',type:'color'},
+  ],
+  animals:[
+    {en:'cat',es:'gato',emoji:'🐱',type:'animal'},{en:'dog',es:'perro',emoji:'🐶',type:'animal'},
+    {en:'bird',es:'pájaro',emoji:'🐦',type:'animal'},{en:'fish',es:'pez',emoji:'🐠',type:'animal'},
+    {en:'horse',es:'caballo',emoji:'🐴',type:'animal'},{en:'cow',es:'vaca',emoji:'🐄',type:'animal'},
+    {en:'pig',es:'chancho',emoji:'🐷',type:'animal'},{en:'frog',es:'rana',emoji:'🐸',type:'animal'},
+    {en:'lion',es:'león',emoji:'🦁',type:'animal'},{en:'elephant',es:'elefante',emoji:'🐘',type:'animal'},
+    {en:'monkey',es:'mono',emoji:'🐒',type:'animal'},{en:'rabbit',es:'conejo',emoji:'🐰',type:'animal'},
+    {en:'snake',es:'serpiente',emoji:'🐍',type:'animal'},{en:'duck',es:'pato',emoji:'🦆',type:'animal'},
+    {en:'bear',es:'oso',emoji:'🐻',type:'animal'},
+  ]
+};
+
+const CAT_META={numbers:{emoji:'🔢',name:'Numbers'},colors:{emoji:'🎨',name:'Colors'},animals:{emoji:'🦁',name:'Animals'}};
+let currentCat='',currentMode='',questions=[],qi=0,score=0,answered=false;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function selectCategory(cat){
+  currentCat=cat;
+  document.getElementById('mode-cat-emoji').textContent=CAT_META[cat].emoji;
+  document.getElementById('mode-cat-name').textContent=CAT_META[cat].name;
+  showScreen('mode-select');
+}
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startGame(mode){
+  currentMode=mode;questions=shuffle(DATA[currentCat]).slice(0,10);qi=0;score=0;
+  showScreen('game');loadQuestion();
+}
+function loadQuestion(){
+  answered=false;
+  const q=questions[qi],total=questions.length;
+  document.getElementById('progress-fill').style.width=(qi/total*100)+'%';
+  document.getElementById('score-display').textContent=score;
+  const inp=document.getElementById('answer-input');
+  inp.value='';inp.className='answer-input';inp.disabled=false;
+  inp.style.borderColor='#E0D6FF';inp.style.background='#ffffff';inp.style.color='#333333';
+  document.getElementById('feedback-msg').textContent='';
+  document.getElementById('feedback-msg').className='feedback-msg';
+  const cb=document.getElementById('check-btn');
+  cb.style.display='block';cb.style.backgroundColor='#1e8449';cb.style.color='#ffffff';
+  const nb=document.getElementById('next-btn');
+  nb.style.display='none';
+  const qEmoji=document.getElementById('q-emoji'),qColor=document.getElementById('q-color'),
+        qNum=document.getElementById('q-number'),qHint=document.getElementById('q-hint'),
+        speakBtn=document.getElementById('speak-btn');
+  qEmoji.style.display='none';qColor.style.display='none';
+  qNum.style.display='none';speakBtn.style.display='none';
+  if(currentMode==='see'){
+    qHint.textContent='Write the English word:';
+    if(q.type==='animal'){qEmoji.textContent=q.emoji;qEmoji.style.display='block';}
+    else if(q.type==='color'){qColor.style.background=q.color;qColor.style.display='block';}
+    else if(q.type==='number'){qNum.textContent=q.display;qNum.style.display='block';}
+  } else {
+    qHint.textContent='Listen and write in English:';
+    speakBtn.style.display='block';
+    setTimeout(()=>speakWord(),600);
+  }
+  inp.focus();
+}
+function speakWord(){
+  const q=questions[qi];
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(q.en);
+  u.lang='en-US';u.rate=0.85;u.pitch=1.1;
+  window.speechSynthesis.speak(u);
+}
+function checkAnswer(){
+  if(answered){nextQuestion();return;}
+  const q=questions[qi];
+  const inp=document.getElementById('answer-input');
+  const val=inp.value.trim().toLowerCase();
+  if(!val)return;
+  answered=true;inp.disabled=true;
+  document.getElementById('check-btn').style.display='none';
+  const nb=document.getElementById('next-btn');
+  nb.style.display='block';nb.style.backgroundColor='#764ba2';nb.style.color='#ffffff';
+  const fb=document.getElementById('feedback-msg');
+  if(val===q.en.toLowerCase()){
+    score++;
+    document.getElementById('score-display').textContent=score;
+    inp.className='answer-input correct';
+    fb.textContent='✅ Correct! Great job!';fb.className='feedback-msg correct';
+    const card=document.getElementById('question-card');
+    card.style.animation='none';card.offsetHeight;card.style.animation='pop 0.3s ease';
+  } else {
+    inp.className='answer-input wrong';
+    fb.textContent='❌ The answer is: '+q.en;fb.className='feedback-msg wrong';
+  }
+}
+function nextQuestion(){qi++;if(qi>=questions.length)showResults();else loadQuestion();}
+function showResults(){
+  const total=questions.length,pct=score/total;
+  let stars,title;
+  if(pct===1){stars='⭐⭐⭐';title='¡PERFECTO! 🎉';}
+  else if(pct>=0.7){stars='⭐⭐';title='¡Muy bien! 🎊';}
+  else{stars='⭐';title='¡Seguí practicando! 💪';}
+  document.getElementById('stars-row').textContent=stars;
+  document.getElementById('result-title').textContent=title;
+  document.getElementById('result-score-num').textContent=score+'/'+total;
+  document.getElementById('result-score-sub').textContent='respuestas correctas';
+  showScreen('results');
+}
+function playAgain(){startGame(currentMode);}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(!document.getElementById('game').classList.contains('active'))return;
+  e.preventDefault();
+  checkAnswer();
+});
+</script>
+</body>
+</html>
